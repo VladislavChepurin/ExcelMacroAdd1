@@ -6,6 +6,7 @@ using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using Button = System.Windows.Forms.Button;
 using Label = System.Windows.Forms.Label;
 using TextBox = System.Windows.Forms.TextBox;
 
@@ -34,7 +35,8 @@ namespace ExcelMacroAdd.Forms
                 TextBox formula2TextBox,
                 TextBox formula3TextBox,
                 TextBox discountTextBox,
-                Label dateLabel)
+                Label dateLabel,
+                Button saveButton)
             {
                 VendorName = vendorName;
                 Formula1TextBox = formula1TextBox;
@@ -42,6 +44,13 @@ namespace ExcelMacroAdd.Forms
                 Formula3TextBox = formula3TextBox;
                 DiscountTextBox = discountTextBox;
                 DateLabel = dateLabel;
+                SaveButton = saveButton;
+
+                Formula1TextBox.TextChanged += OnFieldTextChanged;
+                Formula2TextBox.TextChanged += OnFieldTextChanged;
+                Formula3TextBox.TextChanged += OnFieldTextChanged;
+                DiscountTextBox.TextChanged += OnFieldTextChanged;
+                UpdateSaveButton();
             }
 
             public string VendorName { get; }
@@ -51,6 +60,18 @@ namespace ExcelMacroAdd.Forms
             private TextBox Formula3TextBox { get; }
             private TextBox DiscountTextBox { get; }
             private Label DateLabel { get; }
+            private Button SaveButton { get; }
+
+            public bool CanSave =>
+                !string.IsNullOrWhiteSpace(Formula1) &&
+                !string.IsNullOrWhiteSpace(Formula2) &&
+                !string.IsNullOrWhiteSpace(Formula3) &&
+                int.TryParse(Discount, NumberStyles.Integer, CultureInfo.InvariantCulture, out int discount) &&
+                discount < 100;
+
+            private void OnFieldTextChanged(object sender, EventArgs e) => UpdateSaveButton();
+
+            private void UpdateSaveButton() => SaveButton.Enabled = CanSave;
 
             public string Formula1
             {
@@ -231,6 +252,11 @@ namespace ExcelMacroAdd.Forms
         private void WriteVendorSettings(RowsToArray vendorLine)
         {
             VendorSettingsRow vendorRow = GetVendorRow(vendorLine);
+            if (!vendorRow.CanSave)
+            {
+                return;
+            }
+
             string localDateText = DateTime.Now.ToString(RussianCulture);
 
             dataInXml.WriteXml(
@@ -262,15 +288,15 @@ namespace ExcelMacroAdd.Forms
         {
             return new[]
             {
-                new VendorSettingsRow("IEK", textBox1, textBox2, textBox3, textBox4, label33),
-                new VendorSettingsRow("EKF", textBox5, textBox6, textBox7, textBox8, label34),
-                new VendorSettingsRow("DKC", textBox9, textBox10, textBox11, textBox12, label35),
-                new VendorSettingsRow("KEAZ", textBox13, textBox14, textBox15, textBox16, label36),
-                new VendorSettingsRow("DEKraft", textBox17, textBox18, textBox19, textBox20, label37),
-                new VendorSettingsRow("TDM", textBox21, textBox22, textBox23, textBox24, label38),
-                new VendorSettingsRow("ABB", textBox25, textBox26, textBox27, textBox28, label39),
-                new VendorSettingsRow("Texenergo", textBox29, textBox30, textBox31, textBox32, label40),
-                new VendorSettingsRow("Chint", textBox33, textBox34, textBox35, textBox36, label41)
+                new VendorSettingsRow("IEK", textBox1, textBox2, textBox3, textBox4, label33, button2),
+                new VendorSettingsRow("EKF", textBox5, textBox6, textBox7, textBox8, label34, button4),
+                new VendorSettingsRow("DKC", textBox9, textBox10, textBox11, textBox12, label35, button6),
+                new VendorSettingsRow("KEAZ", textBox13, textBox14, textBox15, textBox16, label36, button8),
+                new VendorSettingsRow("DEKraft", textBox17, textBox18, textBox19, textBox20, label37, button10),
+                new VendorSettingsRow("TDM", textBox21, textBox22, textBox23, textBox24, label38, button12),
+                new VendorSettingsRow("ABB", textBox25, textBox26, textBox27, textBox28, label39, button14),
+                new VendorSettingsRow("Texenergo", textBox29, textBox30, textBox31, textBox32, label40, button16),
+                new VendorSettingsRow("Chint", textBox33, textBox34, textBox35, textBox36, label41, button18)
             };
         }
 

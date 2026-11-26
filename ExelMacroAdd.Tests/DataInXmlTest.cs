@@ -1,100 +1,174 @@
-﻿using ExcelMacroAdd.Services;
-using ExcelMacroAdd.Services.Interfaces;
+using ExcelMacroAdd.Services;
 using ExcelMacroAdd.UserVariables;
-using Moq;
 using NUnit.Framework;
+using System;
+using System.IO;
+using System.Xml.Linq;
 
 namespace ExelMacroAdd.Tests
 {
     [TestFixture]
     public class DataInXmlTest
     {
-        [Test]
-        public void ReadElementXmlMustNotNull()
+        private string testDirectory;
+        private string settingsPath;
+        private DataInXml data;
+
+        [SetUp]
+        public void SetUp()
         {
-            var data = new DataInXml();
-            Assert.IsNotNull(data.ReadElementXml("Iek", data.ReadFileXml()));
-            Assert.IsNotNull(data.ReadElementXml("Ekf", data.ReadFileXml()));
-            Assert.IsNotNull(data.ReadElementXml("Dkc", data.ReadFileXml()));
-            Assert.IsNotNull(data.ReadElementXml("Keaz", data.ReadFileXml()));
-            Assert.IsNotNull(data.ReadElementXml("Dekraft", data.ReadFileXml()));
-            Assert.IsNotNull(data.ReadElementXml("Tdm", data.ReadFileXml()));
-            Assert.IsNotNull(data.ReadElementXml("Abb", data.ReadFileXml()));
-            Assert.IsNotNull(data.ReadElementXml("Texenergo", data.ReadFileXml()));
+            testDirectory = Path.Combine(Path.GetTempPath(), "ExcelMacroAdd-DataInXml-" + Guid.NewGuid().ToString("N"));
+            settingsPath = Path.Combine(testDirectory, "Config", "Settings.xml");
+            data = new DataInXml(settingsPath);
         }
-        [Test]
-        public void ReadElementXmlMustCorrectValue()
+
+        [TearDown]
+        public void TearDown()
         {
-            var testVendorObject = new Vendor[] {
-                new Vendor
-                {
-                    VendorAttribute = "IEK",
-                    Date = "2020-05-04 15:14:45",
-                    Discount = 25,
-                    Formula_1 = @"=ВПР(A3;'C:\Users\ПК\Desktop\Прайсы\[220131 Прайс.xlsx]Прайс'!$A$13:$K$65536;2;0)",
-                    Formula_2 = @"=ВПР(A3;'C:\Users\ПК\Desktop\Прайсы\[220131 Прайс.xlsx]Прайс'!$A$13:$K$65536;4;0)",
-                    Formula_3 = @"=ВПР(A3;'C:\Users\ПК\Desktop\Прайсы\[220131 Прайс.xlsx]Прайс'!$A$13:$J$65536;10;0)"
-                },
-                new Vendor
-                {
-                    VendorAttribute = "DKC",
-                    Date = "2019-01-12 12:34:11",
-                    Discount = 45,
-                    Formula_1 = @"=ВПР(A11;'C:\Users\ПК\Desktop\Прайсы\[DKC-Prays_list-ot-14.01.2022.xlsx]Прайс ДКС'!$F$15:$M$65536;2;0)",
-                    Formula_2 = @"=ВПР(A11;'C:\Users\ПК\Desktop\Прайсы\[DKC-Prays_list-ot-14.01.2022.xlsx]Прайс ДКС'!$F$15:$M$65536;3;0)",
-                    Formula_3 = @"=ВПР(A11;'C:\Users\ПК\Desktop\Прайсы\[DKC-Prays_list-ot-14.01.2022.xlsx]Прайс ДКС'!$F$15:$N$65536;5;0)"
-                }
-            };
-
-            var mock = new Mock<IDataInXml>();
-            mock.Setup(p => p.ReadFileXml()).Returns(testVendorObject);
-
-            var data = new DataInXml();
-            Assert.AreEqual(data.ReadElementXml("Iek", mock.Object.ReadFileXml()).VendorAttribute, "IEK");
-            Assert.AreEqual(data.ReadElementXml("Iek", mock.Object.ReadFileXml()).Discount, 25);
-            Assert.AreEqual(data.ReadElementXml("Iek", mock.Object.ReadFileXml()).Date, "2020-05-04 15:14:45");
-            Assert.AreEqual(data.ReadElementXml("Iek", mock.Object.ReadFileXml()).Formula_1, @"=ВПР(A3;'C:\Users\ПК\Desktop\Прайсы\[220131 Прайс.xlsx]Прайс'!$A$13:$K$65536;2;0)");
-            Assert.AreEqual(data.ReadElementXml("Iek", mock.Object.ReadFileXml()).Formula_2, @"=ВПР(A3;'C:\Users\ПК\Desktop\Прайсы\[220131 Прайс.xlsx]Прайс'!$A$13:$K$65536;4;0)");
-            Assert.AreEqual(data.ReadElementXml("Iek", mock.Object.ReadFileXml()).Formula_3, @"=ВПР(A3;'C:\Users\ПК\Desktop\Прайсы\[220131 Прайс.xlsx]Прайс'!$A$13:$J$65536;10;0)");
-
-            Assert.AreEqual(data.ReadElementXml("Dkc", mock.Object.ReadFileXml()).VendorAttribute, "DKC");
-            Assert.AreEqual(data.ReadElementXml("Dkc", mock.Object.ReadFileXml()).Discount, 45);
-            Assert.AreEqual(data.ReadElementXml("Dkc", mock.Object.ReadFileXml()).Date, "2019-01-12 12:34:11");
-            Assert.AreEqual(data.ReadElementXml("Dkc", mock.Object.ReadFileXml()).Formula_1, @"=ВПР(A11;'C:\Users\ПК\Desktop\Прайсы\[DKC-Prays_list-ot-14.01.2022.xlsx]Прайс ДКС'!$F$15:$M$65536;2;0)");
-            Assert.AreEqual(data.ReadElementXml("Dkc", mock.Object.ReadFileXml()).Formula_2, @"=ВПР(A11;'C:\Users\ПК\Desktop\Прайсы\[DKC-Prays_list-ot-14.01.2022.xlsx]Прайс ДКС'!$F$15:$M$65536;3;0)");
-            Assert.AreEqual(data.ReadElementXml("Dkc", mock.Object.ReadFileXml()).Formula_3, @"=ВПР(A11;'C:\Users\ПК\Desktop\Прайсы\[DKC-Prays_list-ot-14.01.2022.xlsx]Прайс ДКС'!$F$15:$N$65536;5;0)");
+            if (File.Exists(settingsPath))
+                File.SetAttributes(settingsPath, FileAttributes.Normal);
+            if (Directory.Exists(testDirectory))
+                Directory.Delete(testDirectory, true);
         }
-        /*
+
         [Test]
-        public void ReadElementNotMustTrowsException()
+        public void MissingFileReturnsEmptyWithoutCreatingDirectory()
         {
-            var testVendorObject = new Vendor[] {
-                new Vendor
-                {
-                    VendorAttribute = "IEK",
-                    Date = "2020-05-04 15:14:45",
-                    Discount = 25,
-                    Formula_1 = @"=ВПР(A3;'C:\Users\ПК\Desktop\Прайсы\[220131 Прайс.xlsx]Прайс'!$A$13:$K$65536;2;0)",
-                    Formula_2 = @"=ВПР(A3;'C:\Users\ПК\Desktop\Прайсы\[220131 Прайс.xlsx]Прайс'!$A$13:$K$65536;4;0)",
-                    Formula_3 = @"=ВПР(A3;'C:\Users\ПК\Desktop\Прайсы\[220131 Прайс.xlsx]Прайс'!$A$13:$J$65536;10;0)"
-                },
-                new Vendor
-                {
-                    VendorAttribute = "IEK",
-                    Date = "2020-05-04 15:14:45",
-                    Discount = 25,
-                    Formula_1 = @"=ВПР(A3;'C:\Users\ПК\Desktop\Прайсы\[220131 Прайс.xlsx]Прайс'!$A$13:$K$65536;2;0)",
-                    Formula_2 = @"=ВПР(A3;'C:\Users\ПК\Desktop\Прайсы\[220131 Прайс.xlsx]Прайс'!$A$13:$K$65536;4;0)",
-                    Formula_3 = @"=ВПР(A3;'C:\Users\ПК\Desktop\Прайсы\[220131 Прайс.xlsx]Прайс'!$A$13:$J$65536;10;0)"
-                }
-            };
+            var vendors = data.ReadFileXml();
+            Assert.IsEmpty(vendors);
+            Assert.IsNull(data.ReadElementXml("IEK", vendors));
+            Assert.IsFalse(Directory.Exists(testDirectory));
+        }
 
-            var mock = new Mock<IDataInXml>();
-            mock.Setup(p => p.ReadFileXml()).Returns(testVendorObject);
+        [Test]
+        public void MissingFileInExistingDirectoryIsNotCreatedOnRead()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(settingsPath));
+            Assert.IsEmpty(data.ReadFileXml());
+            Assert.IsFalse(File.Exists(settingsPath));
+        }
 
-            var data = new DataInXml();            
-            Assert.Catch<InvalidOperationException>(() => data.ReadElementXml("IEK", mock.Object.ReadFileXml()));          
-        }  
-        */
+        [Test]
+        public void SaveCreatesAddsAndUpdatesOnlySelectedVendor()
+        {
+            Save("IEK", "25");
+            var vendors = data.ReadFileXml();
+            Assert.AreEqual(1, vendors.Length);
+            Assert.AreEqual("IEK", vendors[0].VendorAttribute);
+            Assert.AreEqual("description & value", vendors[0].Formula_1);
+            Assert.AreEqual("quantity", vendors[0].Formula_2);
+            Assert.AreEqual("price", vendors[0].Formula_3);
+            Assert.AreEqual("today", vendors[0].Date);
+            Assert.IsNull(data.ReadElementXml("DKC", vendors));
+
+            Save("DKC", "30");
+            Save("iek", "35");
+            vendors = data.ReadFileXml();
+            Assert.AreEqual(2, vendors.Length);
+            Assert.AreEqual(35, data.ReadElementXml("IEK", vendors).Discount);
+            Assert.AreEqual(30, data.ReadElementXml("dkc", vendors).Discount);
+        }
+
+        [TestCase("99999999999999999999")]
+        [TestCase("100")]
+        [TestCase("101")]
+        [TestCase("2147483647")]
+        [TestCase("abc")]
+        [TestCase("12,5")]
+        [TestCase("")]
+        [TestCase("   ")]
+        [TestCase(null)]
+        public void InvalidDiscountDoesNotChangeAnySavedVendor(string discount)
+        {
+            Save("IEK", "25");
+            Save("DKC", "30");
+            var before = File.ReadAllBytes(settingsPath);
+            Assert.Throws<ArgumentException>(() => Save("IEK", discount));
+            CollectionAssert.AreEqual(before, File.ReadAllBytes(settingsPath));
+            Assert.AreEqual(2, data.ReadFileXml().Length);
+        }
+
+        [TestCase("100")]
+        [TestCase("101")]
+        [TestCase("2147483648")]
+        public void InvalidDiscountDoesNotCreateFile(string discount)
+        {
+            Assert.Throws<ArgumentException>(() => Save("IEK", discount));
+            Assert.IsFalse(Directory.Exists(testDirectory));
+        }
+
+        [TestCase("0", 0)]
+        [TestCase("99", 99)]
+        [TestCase(" +25 ", 25)]
+        public void ValidDiscountRoundTripsAsInteger(string value, int expected)
+        {
+            Save("IEK", value);
+            Assert.AreEqual(expected, data.ReadFileXml()[0].Discount);
+        }
+
+        [Test]
+        public void LockedFileReturnsEmptyAndPreservesSettings()
+        {
+            Save("IEK", "25");
+            var before = File.ReadAllBytes(settingsPath);
+            using (var locked = new FileStream(settingsPath, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                Assert.IsEmpty(data.ReadFileXml());
+            }
+            CollectionAssert.AreEqual(before, File.ReadAllBytes(settingsPath));
+            Assert.AreEqual(25, data.ReadFileXml()[0].Discount);
+        }
+
+        [Test]
+        public void ReadOnlyValidFileCanBeRead()
+        {
+            Save("IEK", "25");
+            File.SetAttributes(settingsPath, FileAttributes.ReadOnly);
+            Assert.AreEqual(25, data.ReadFileXml()[0].Discount);
+        }
+
+        [Test]
+        public void ReadOnlyBrokenFileReturnsEmptyWithoutThrowing()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(settingsPath));
+            File.WriteAllText(settingsPath, "<broken>");
+            File.SetAttributes(settingsPath, FileAttributes.ReadOnly);
+            Assert.IsEmpty(data.ReadFileXml());
+            Assert.AreEqual("<broken>", File.ReadAllText(settingsPath));
+        }
+
+        [Test]
+        public void RecoveryCreatesEmptyDocumentAndAllowsSubsequentSave()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(settingsPath));
+            File.WriteAllText(settingsPath, "<broken>" + new string('_', 10000));
+            Assert.IsEmpty(data.ReadFileXml());
+            var root = XDocument.Load(settingsPath).Root;
+            Assert.AreEqual("MetaSettings", root.Name.LocalName);
+            Assert.IsFalse(root.HasElements);
+            StringAssert.DoesNotContain("_", File.ReadAllText(settingsPath));
+            Save("IEK", "25");
+            Assert.AreEqual(1, data.ReadFileXml().Length);
+        }
+
+        [Test]
+        public void ExplicitRecoveryCreatesEmptyDocumentWithoutPlaceholders()
+        {
+            data.XmlFileCreate();
+            Assert.IsEmpty(data.ReadFileXml());
+            Assert.IsFalse(XDocument.Load(settingsPath).Root.HasElements);
+        }
+
+        [Test]
+        public void ReadElementXmlHandlesNullInput()
+        {
+            Assert.IsNull(data.ReadElementXml("IEK", null));
+            Assert.IsNull(data.ReadElementXml("IEK", Array.Empty<Vendor>()));
+        }
+
+        private void Save(string vendor, string discount)
+        {
+            data.WriteXml(vendor, "description & value", "quantity", "price", discount, "today");
+        }
     }
 }
