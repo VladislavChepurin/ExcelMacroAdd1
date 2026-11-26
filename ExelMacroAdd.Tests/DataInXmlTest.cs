@@ -20,7 +20,7 @@ namespace ExelMacroAdd.Tests
             Assert.IsNotNull(data.ReadElementXml("Dekraft", data.ReadFileXml()));
             Assert.IsNotNull(data.ReadElementXml("Tdm", data.ReadFileXml()));
             Assert.IsNotNull(data.ReadElementXml("Abb", data.ReadFileXml()));
-            Assert.IsNotNull(data.ReadElementXml("Schneider", data.ReadFileXml()));
+            Assert.IsNotNull(data.ReadElementXml("Texenergo", data.ReadFileXml()));
         }
         [Test]
         public void ReadElementXmlMustCorrectValue()

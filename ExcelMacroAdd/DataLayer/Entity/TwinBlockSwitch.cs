@@ -19,14 +19,28 @@ namespace ExcelMacroAdd.DataLayer.Entity
         // Навигационное свойство
         public DoorHandle DoorHandle { get; set; }
 
-        // Внешний ключ
-        public int? StockId { get; set; }
-        // Навигационное свойство
-        public Stock Stock { get; set; }
+        // Группа совместимых штоков (Stocks.Group).
+        public int? StockGroup { get; set; }
 
         // Внешний ключ
         public int? AdditionalPoleId { get; set; }
         // Навигационное свойство
         public AdditionalPole AdditionalPole { get; set; }
+
+        public int? PhaseBarrierId { get; set; }
+        public PhaseBarrier PhaseBarrier { get; set; }
+
+        // Внешний ключ
+        public int? NoContactId { get; set; }
+        // Навигационное свойство
+        public TwinBlockAuxiliaryContact NoContact { get; set; }
+
+        // Внешний ключ
+        public int? NcContactId { get; set; }
+        // Навигационное свойство
+        public TwinBlockAuxiliaryContact NcContact { get; set; }
+
+        // Суммарный максимум допконтактов: 0 — без ограничения, null — не применяется.
+        public int? MaxAuxiliaryContacts { get; set; }
     }
 }

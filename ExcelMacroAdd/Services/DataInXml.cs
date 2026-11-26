@@ -24,9 +24,12 @@ namespace ExcelMacroAdd.Services
 
         // Folders AppData content Settings.xml
         readonly string file = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Config/Settings.xml");
+        /// <summary>
+        /// Возвращает настройки вендора или null, если вендора нет в Settings.xml.
+        /// </summary>
         public Vendor ReadElementXml(string vendor, Vendor[] dataXmlContinue)
         {
-            return dataXmlContinue.Single(p => IsSameVendor(p.VendorAttribute, vendor));
+            return dataXmlContinue?.FirstOrDefault(p => IsSameVendor(p.VendorAttribute, vendor));
         }
 
         public Vendor[] ReadFileXml()
@@ -114,7 +117,7 @@ namespace ExcelMacroAdd.Services
                 new Vendor("DEKraft", "_", "_", "_", 0, DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss", CultureInfo.GetCultureInfo("ru-RU"))),
                 new Vendor("TDM", "_", "_", "_", 0, DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss", CultureInfo.GetCultureInfo("ru-RU"))),
                 new Vendor("ABB", "_", "_", "_", 0, DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss", CultureInfo.GetCultureInfo("ru-RU"))),
-                new Vendor("Schneider", "_", "_", "_", 0, DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss", CultureInfo.GetCultureInfo("ru-RU"))),
+                new Vendor("Texenergo", "_", "_", "_", 0, DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss", CultureInfo.GetCultureInfo("ru-RU"))),
                 new Vendor("Chint", "_", "_", "_", 0, DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss", CultureInfo.GetCultureInfo("ru-RU")))
             };
             // получаем поток, куда будем записывать сериализованный объект

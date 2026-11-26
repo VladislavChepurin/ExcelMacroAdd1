@@ -88,8 +88,8 @@ namespace ExcelMacroAdd.Functions
                 }
 
                 var vendors = _dataInXml.ReadFileXml();
-                var vendorData = _dataInXml.ReadElementXml(_vendor, vendors)
-                    ?? throw new ArgumentException($"Вендор {_vendor} не найден.");
+                // null — вендора нет в Settings.xml: скидка и формулы ВПР не пишутся
+                var vendorData = _dataInXml.ReadElementXml(_vendor, vendors);
 
                 if (_countRows <= 1)
                 {
@@ -113,6 +113,7 @@ namespace ExcelMacroAdd.Functions
         /// <summary>
         /// Запись одной строки.
         /// Порядок: сначала все лёгкие значения, формулы ВПР — в самом конце.
+        /// vendorData == null — вендора нет в настройках: скидка и ВПР не пишутся.
         /// </summary>
         private void WriteSingleRow(Worksheet worksheet, int row, UserVariables.Vendor vendorData)
         {
@@ -128,13 +129,22 @@ namespace ExcelMacroAdd.Functions
             }
 
             SetCellValue(worksheet, row, VendorColumn, _vendor);
-            SetCellValue(worksheet, row, DiscountColumn, vendorData.Discount);
-            SetCellNumberFormat(worksheet, row, DateColumn, "ДД.ММ.ГГ ч:мм");
+            if (vendorData != null)
+            {
+                SetCellValue(worksheet, row, DiscountColumn, vendorData.Discount);
+            }
+
+            SetCellNumberFormat(worksheet, row, DateColumn, "DD.MM.YY hh:mm");
             SetCellValue(worksheet, row, DateColumn, DateTime.Now);
 
             // 2) Простые формулы (не ВПР) — быстрые
             SetCellFormula(worksheet, row, TotalPriceColumn, $"=G{row}*(100-F{row})/100");
             SetCellFormula(worksheet, row, CoastColumn, $"=H{row}*C{row}");
+
+            if (vendorData == null)
+            {
+                return;
+            }
 
             // 3) Формулы ВПР — тяжёлые, в конце
             SetCellFormulaLocal(worksheet, row, DescriptionColumn, string.Format(vendorData.Formula_1, row));
@@ -169,12 +179,15 @@ namespace ExcelMacroAdd.Functions
             for (int i = 0; i < _countRows; i++)
             {
                 vendorValues[i, 0] = _vendor;
-                discountValues[i, 0] = vendorData.Discount;
+                discountValues[i, 0] = vendorData?.Discount;
                 dateValues[i, 0] = dateNow;
             }
 
             SetRangeValue(worksheet, VendorColumn, vendorValues);
-            SetRangeValue(worksheet, DiscountColumn, discountValues);
+            if (vendorData != null)
+            {
+                SetRangeValue(worksheet, DiscountColumn, discountValues);
+            }
 
             Range dateRange = null;
             try
@@ -201,6 +214,11 @@ namespace ExcelMacroAdd.Functions
 
             SetRangeFormula(worksheet, TotalPriceColumn, totalPriceFormulas);
             SetRangeFormula(worksheet, CoastColumn, coastFormulas);
+
+            if (vendorData == null)
+            {
+                return;
+            }
 
             // === Формулы ВПР — двухфазная вставка ===
             var formula1Text = new object[_countRows, 1];

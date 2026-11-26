@@ -22,7 +22,7 @@ namespace ExcelMacroAdd.Forms
             DekraftLine,
             TdmLine,
             AbbLine,
-            SchneiderLine,
+            TexenergoLine,
             ChintLine
         }
 
@@ -269,7 +269,7 @@ namespace ExcelMacroAdd.Forms
                 new VendorSettingsRow("DEKraft", textBox17, textBox18, textBox19, textBox20, label37),
                 new VendorSettingsRow("TDM", textBox21, textBox22, textBox23, textBox24, label38),
                 new VendorSettingsRow("ABB", textBox25, textBox26, textBox27, textBox28, label39),
-                new VendorSettingsRow("Schneider", textBox29, textBox30, textBox31, textBox32, label40),
+                new VendorSettingsRow("Texenergo", textBox29, textBox30, textBox31, textBox32, label40),
                 new VendorSettingsRow("Chint", textBox33, textBox34, textBox35, textBox36, label41)
             };
         }
@@ -338,9 +338,9 @@ namespace ExcelMacroAdd.Forms
         private void button14_Click(object sender, EventArgs e) => WriteVendorSettings(RowsToArray.AbbLine);
 
         /// <summary>
-        /// Write Schneider settings to xml
+        /// Write Texenergo settings to xml
         /// </summary>
-        private void button16_Click(object sender, EventArgs e) => WriteVendorSettings(RowsToArray.SchneiderLine);
+        private void button16_Click(object sender, EventArgs e) => WriteVendorSettings(RowsToArray.TexenergoLine);
 
         /// <summary>
         /// Write Chint settings to xml
@@ -387,9 +387,9 @@ namespace ExcelMacroAdd.Forms
         private void button13_Click(object sender, EventArgs e) => ReadExcelFunc(RowsToArray.AbbLine);
 
         /// <summary>
-        /// Read Schneider formula in ExcelSheets
+        /// Read Texenergo formula in ExcelSheets
         /// </summary>
-        private void button15_Click(object sender, EventArgs e) => ReadExcelFunc(RowsToArray.SchneiderLine);
+        private void button15_Click(object sender, EventArgs e) => ReadExcelFunc(RowsToArray.TexenergoLine);
 
         /// <summary>
         /// Read Chint formula in ExcelSheets

@@ -23,6 +23,8 @@ namespace ExcelMacroAdd.DataLayer.Entity
         public DbSet<Stock> Stocks { get; set; }
         public DbSet<AdditionalPole> AdditionalPoles { get; set; }
         public DbSet<TwinBlockSwitch> TwinBlockSwitchs { get; set; }
+        public DbSet<TwinBlockAuxiliaryContact> TwinBlockAuxiliaryContacts { get; set; }
+        public DbSet<PhaseBarrier> PhaseBarriers { get; set; }
         public DbSet<MaterialBox> Materials { get; set; }
         public DbSet<ExecutionBox> Executions { get; set; }
         public DbSet<ProductVendor> ProductVendors { get; set; }

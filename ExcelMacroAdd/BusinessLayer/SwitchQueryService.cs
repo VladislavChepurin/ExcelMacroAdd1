@@ -102,6 +102,32 @@ namespace ExcelMacroAdd.BusinessLayer
             });
         }
 
+        public SwitchVariant[] GetSwitchVariants(string vendor, string series)
+        {
+            string cacheKey = $"switch:variants:{NormalizeCachePart(vendor)}:{NormalizeCachePart(series)}";
+            return cache.GetOrCreate(cacheKey, entry =>
+            {
+                entry.SetAbsoluteExpiration(CacheLifetime);
+
+                using (var unitOfWork = unitOfWorkFactory.Create())
+                {
+                    return unitOfWork.Context.Switches
+                        .AsNoTracking()
+                        .Where(p => p.ProductVendor.VendorName == vendor
+                                 && p.ProductSeries.SeriesName == series)
+                        .Select(p => new
+                        {
+                            p.Current,
+                            p.QuantityPole
+                        })
+                        .Distinct()
+                        .ToList()
+                        .Select(p => new SwitchVariant(p.Current, p.QuantityPole))
+                        .ToArray();
+                }
+            });
+        }
+
         private static string NormalizeCachePart(string value)
         {
             return string.IsNullOrWhiteSpace(value)

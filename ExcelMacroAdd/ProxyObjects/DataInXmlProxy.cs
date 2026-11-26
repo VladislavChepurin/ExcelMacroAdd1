@@ -26,7 +26,19 @@ namespace ExcelMacroAdd.ProxyObjects
             }
 
             string cacheKey = vendor.ToUpperInvariant();
-            return _cache.GetOrAdd(cacheKey, _ => _dataInXml.ReadElementXml(vendor, ReadFileXml()));
+            if (_cache.TryGetValue(cacheKey, out Vendor cachedVendor))
+            {
+                return cachedVendor;
+            }
+
+            // Отсутствующего вендора (null) не кэшируем: настройки могут появиться позже
+            Vendor foundVendor = _dataInXml.ReadElementXml(vendor, ReadFileXml());
+            if (foundVendor != null)
+            {
+                _cache.TryAdd(cacheKey, foundVendor);
+            }
+
+            return foundVendor;
         }
 
         public Vendor[] ReadFileXml()

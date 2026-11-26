@@ -37,7 +37,7 @@
     <PublishUrl>publication\</PublishUrl>
     <InstallUrl />
     <TargetCulture>ru</TargetCulture>
-    <ApplicationVersion>3.0.2.0</ApplicationVersion>
+    <ApplicationVersion>3.0.2.1</ApplicationVersion>
     <AutoIncrementApplicationRevision>true</AutoIncrementApplicationRevision>
     <UpdateEnabled>false</UpdateEnabled>
     <UpdateInterval>0</UpdateInterval>
@@ -62,7 +62,7 @@
     </BootstrapperPackage>
     <BootstrapperPackage Include="Microsoft.VSTORuntime.4.0">
       <Visible>False</Visible>
-      <ProductName>Среда выполнения Microsoft Visual Studio 2010 Tools for Office %28x86 и x64%29</ProductName>
+      <ProductName>Microsoft Visual Studio 2010 Tools for Office Runtime %28x86 and x64%29</ProductName>
       <Install>true</Install>
     </BootstrapperPackage>
   </ItemGroup>
@@ -274,6 +274,7 @@
     <Compile Include="BusinessLayer\Models\JournalNkuWriteRequest.cs" />
     <Compile Include="BusinessLayer\Models\JournalNkuWriteResult.cs" />
     <Compile Include="BusinessLayer\Models\NotPriceComponentSaveRequest.cs" />
+    <Compile Include="BusinessLayer\Models\StockOption.cs" />
     <Compile Include="DataLayer\Entity\AdditionalPole.cs" />
     <Compile Include="DataLayer\Entity\AuxiliaryContact.cs" />
     <Compile Include="DataLayer\Entity\ExecutionBox.cs" />
@@ -297,6 +298,8 @@
     <Compile Include="DataLayer\Entity\Transformer.cs" />
     <Compile Include="DataLayer\Entity\TransformerAttribute.cs" />
     <Compile Include="DataLayer\Entity\TwinBlockSwitch.cs" />
+    <Compile Include="DataLayer\Entity\TwinBlockAuxiliaryContact.cs" />
+    <Compile Include="DataLayer\Entity\PhaseBarrier.cs" />
     <Compile Include="DataLayer\Entity\ProductVendor.cs" />
     <Compile Include="DataLayer\Entity\UndervoltageRelease.cs" />
     <Compile Include="DataLayer\Infrastructure\AppContextFactory.cs" />
@@ -318,6 +321,23 @@
     <Compile Include="Forms\AdditionalDevicesForm.Designer.cs">
       <DependentUpon>AdditionalDevicesForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\CustomUI\CharacteristicSelector.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Forms\CustomUI\CircuitBreakerRowControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\CustomUI\CircuitBreakerRowControl.Designer.cs">
+      <DependentUpon>CircuitBreakerRowControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\CustomUI\IDeviceRowControl.cs" />
+    <Compile Include="Forms\CustomUI\SwitchRowControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\CustomUI\SwitchRowControl.Designer.cs">
+      <DependentUpon>SwitchRowControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\DeviceRowsController.cs" />
     <Compile Include="Forms\CustomUI\CustomDataGridView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -359,7 +379,10 @@
     <Compile Include="Functions\CombiningCells.cs" />
     <Compile Include="Functions\ExcelPerformanceScope.cs" />
     <Compile Include="Functions\InternetSearch.cs" />
+    <Compile Include="Functions\NormaliseNumber.cs" />
     <Compile Include="Models\AdditionalDevices.cs" />
+    <Compile Include="Models\CircuitBreakerVariant.cs" />
+    <Compile Include="Models\SwitchVariant.cs" />
     <Compile Include="Models\Interface\IUserSwitch.cs" />
     <Compile Include="Models\Interface\IUserCircuitBreaker.cs" />
     <Compile Include="Models\UserSwitch.cs" />
@@ -449,6 +472,7 @@
     <Content Include="Config\license.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <None Include="ExcelMacroAdd_1_TemporaryKey.pfx" />
     <None Include="ExcelMacroAdd_TemporaryKey.pfx" />
     <None Include="Resources\question.png" />
     <None Include="Resources\delete.png" />
@@ -464,6 +488,9 @@
     <Resource Include="Resources\DefaultImage.png" />
     <EmbeddedResource Include="Forms\AdditionalDevicesForm.resx">
       <DependentUpon>AdditionalDevicesForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\CustomUI\CircuitBreakerRowControl.resx">
+      <DependentUpon>CircuitBreakerRowControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\NotPriceComponents.resx">
       <DependentUpon>NotPriceComponents.cs</DependentUpon>
@@ -518,6 +545,9 @@
     </Content>
     <None Include="Resources\tdm.png" />
     <None Include="Resources\none.png" />
+    <None Include="Resources\AddRow.png" />
+    <None Include="Resources\CopyDown.png" />
+    <None Include="Resources\RemoveRow.png" />
     <None Include="Resources\chint.png" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
@@ -617,10 +647,11 @@
     <SignManifests>true</SignManifests>
   </PropertyGroup>
   <PropertyGroup>
-    <ManifestKeyFile>ExcelMacroAdd_TemporaryKey.pfx</ManifestKeyFile>
+    <ManifestKeyFile>
+    </ManifestKeyFile>
   </PropertyGroup>
   <PropertyGroup>
-    <ManifestCertificateThumbprint>BE06C2E97E5987E9FC06D69E24B71A28A108B404</ManifestCertificateThumbprint>
+    <ManifestCertificateThumbprint>D1FF337CFC54C53CD4F43C5F5620614630D04E2F</ManifestCertificateThumbprint>
   </PropertyGroup>
   <PropertyGroup>
     <SignAssembly>false</SignAssembly>

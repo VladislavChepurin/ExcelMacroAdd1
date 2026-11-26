@@ -26,6 +26,7 @@ namespace ExcelMacroAdd.DataLayer.Infrastructure
 
         private static string ResolveDatabaseFilePath(string databasePathOrDirectory)
         {
+          
             string fullPath = Path.GetFullPath(databasePathOrDirectory);
             return fullPath.EndsWith(".sqlite", StringComparison.OrdinalIgnoreCase)
                 ? fullPath

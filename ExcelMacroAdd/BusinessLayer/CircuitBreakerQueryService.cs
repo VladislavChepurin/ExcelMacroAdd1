@@ -108,6 +108,34 @@ namespace ExcelMacroAdd.BusinessLayer
             });
         }
 
+        public CircuitBreakerVariant[] GetCircuitBreakerVariants(string vendor, string series)
+        {
+            string cacheKey = $"circuit-breaker:variants:{NormalizeCachePart(vendor)}:{NormalizeCachePart(series)}";
+            return cache.GetOrCreate(cacheKey, entry =>
+            {
+                entry.SetAbsoluteExpiration(CacheLifetime);
+
+                using (var unitOfWork = unitOfWorkFactory.Create())
+                {
+                    return unitOfWork.Context.CircuitBreakers
+                        .AsNoTracking()
+                        .Where(p => p.ProductVendor.VendorName == vendor
+                                 && p.ProductSeries.SeriesName == series)
+                        .Select(p => new
+                        {
+                            p.Current,
+                            p.Kurve,
+                            p.MaxCurrent,
+                            p.QuantityPole
+                        })
+                        .Distinct()
+                        .ToList()
+                        .Select(p => new CircuitBreakerVariant(p.Current, p.Kurve, p.MaxCurrent, p.QuantityPole))
+                        .ToArray();
+                }
+            });
+        }
+
         private static string NormalizeCachePart(string value)
         {
             return string.IsNullOrWhiteSpace(value)

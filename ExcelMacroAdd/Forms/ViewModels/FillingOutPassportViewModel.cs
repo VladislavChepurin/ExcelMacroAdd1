@@ -126,7 +126,7 @@ namespace ExcelMacroAdd.Forms.ViewModels
                 applicationWord.Visible = false;
                 // Переменная объект документа
                 Word.Document document = null;
-                string numberProject, serialNumber, model, titleLVSwitchgear, paste, designationOfLVSwitchgear, technicalSpecifications, voltage, current, iPRating, cabinetDimensions, secondWords, mass, apparatusMounting, earthingSystem, cabinetMaterialType, mountingType;
+                string numberProject, serialNumber, model, titleLVSwitchgear, paste, technicalSpecifications, voltage, current, iPRating, cabinetDimensions, mass, apparatusMounting, earthingSystem, cabinetMaterialType, mountingType;
                 dynamic manufacturingData;
 
                 int step = 0;
@@ -180,7 +180,6 @@ namespace ExcelMacroAdd.Forms.ViewModels
                         model = GetCellValue(currentRow, ModelColumn);
                         titleLVSwitchgear = GetCellValue(currentRow, TitleLVSwitchgearColumn);
                         paste = FuncReplace(titleLVSwitchgear ?? string.Empty); // ссылка на метод замены
-                        designationOfLVSwitchgear = GetCellValue(currentRow, DesignationOfLVSwitchgearColumn);
                         technicalSpecifications = GetCellValue(currentRow, TechnicalSpecificationsColumn);
                         voltage = GetCellValue(currentRow, VoltageColumn);
                         current = GetCellValue(currentRow, CurrentColumn);
@@ -188,7 +187,6 @@ namespace ExcelMacroAdd.Forms.ViewModels
                         cabinetDimensions = GetCellValue(currentRow, EnclosureHeightColumn) + "x"
                                           + GetCellValue(currentRow, EnclosureWidthColumn) + "x"
                                           + GetCellValue(currentRow, EnclosureDepthColumn);
-                        secondWords = FuncReplace(designationOfLVSwitchgear ?? string.Empty); // ссылка на метод замены
                         mass = GetCellValueOrDefault(currentRow, MassColumn);
                         if (string.IsNullOrWhiteSpace(mass))             
                             mass = "_____";                   
@@ -207,7 +205,7 @@ namespace ExcelMacroAdd.Forms.ViewModels
                         selection = applicationWord.Selection;
                         find = selection.Find;
 
-                        var verifyIsNotFind = new List<bool>(17)
+                        var verifyIsNotFind = new List<bool>(16)
                         {
                             // Замены ТУ
                             replacingTextLabels(find, "#ТУ", technicalSpecifications),
@@ -229,10 +227,6 @@ namespace ExcelMacroAdd.Forms.ViewModels
                             replacingTextLabels(find, "#Название", titleLVSwitchgear),
                             // Замена Вставка
                             replacingTextLabels(find, "#Вставка", paste),
-                            // Замены Заполнение
-                            replacingTextLabels(find, "#Заполнение", designationOfLVSwitchgear),
-                            // Замена Склонение
-                            replacingTextLabels(find, "#Склонение", secondWords),
                             // Замена Исполнения
                             replacingTextLabels(find, "#Исполнение", mountingType),
                             // Замена Даты
@@ -421,7 +415,7 @@ namespace ExcelMacroAdd.Forms.ViewModels
                 AddImageAtBookmark(document, "STAMP", stampPath, 150, 140, 55);
 
                 // 2. Добавляем подпись через закладку  
-                AddImageAtBookmark(document, "SIGNATURE", signaturePath, 219, 45, 13);
+                AddImageAtBookmark(document, "SIGNATURE", signaturePath, _resources.SignatureWidth, _resources.SignatureHeight, 13);
             }
             catch (Exception ex)
             {

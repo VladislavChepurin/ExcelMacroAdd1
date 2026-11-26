@@ -1,4 +1,5 @@
 using ExcelMacroAdd.DataLayer.Interfaces;
+using ExcelMacroAdd.Models;
 using ExcelMacroAdd.Models.Interface;
 using System.Threading.Tasks;
 
@@ -13,5 +14,7 @@ namespace ExcelMacroAdd.BusinessLayer.Interfaces
         string[] GetAllUniqueSeries(string vendor);
 
         IUserSwitch GetDataSwitch(string vendor, string series);
+
+        SwitchVariant[] GetSwitchVariants(string vendor, string series);
     }
 }

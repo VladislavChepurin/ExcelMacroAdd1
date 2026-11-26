@@ -1,79 +1,19 @@
 using ExcelMacroAdd.BusinessLayer.Interfaces;
-using ExcelMacroAdd.Functions;
+using ExcelMacroAdd.Forms.CustomUI;
 using ExcelMacroAdd.Models;
 using ExcelMacroAdd.Serializable.Entity.Interfaces;
 using ExcelMacroAdd.Services.Interfaces;
 using System;
-using System.Data;
-using System.Drawing;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace ExcelMacroAdd.Forms
 {
     internal partial class SelectionCircuitBreaker : Form
     {
-        private enum ContainerAvt
-        {
-            FirstLineArray,
-            SecondLineArray,
-            ThirdLineArray,
-            FourthLineArray,
-            FifthLineArray,
-            SixthLineArray
-        }
-
-        private sealed class CircuitBreakerRowControls
-        {
-            public CircuitBreakerRowControls(
-                CheckBox checkBox,
-                TextBox quantityTextBox,
-                ComboBox vendorComboBox,
-                ComboBox seriesComboBox,
-                ComboBox currentComboBox,
-                ComboBox curveComboBox,
-                ComboBox maxCurrentComboBox,
-                ComboBox polesComboBox,
-                PictureBox statusPictureBox,
-                Label groupLabel)
-            {
-                CheckBox = checkBox;
-                QuantityTextBox = quantityTextBox;
-                VendorComboBox = vendorComboBox;
-                SeriesComboBox = seriesComboBox;
-                CurrentComboBox = currentComboBox;
-                CurveComboBox = curveComboBox;
-                MaxCurrentComboBox = maxCurrentComboBox;
-                PolesComboBox = polesComboBox;
-                StatusPictureBox = statusPictureBox;
-                GroupLabel = groupLabel;
-            }
-
-            public CheckBox CheckBox { get; }
-
-            public TextBox QuantityTextBox { get; }
-
-            public ComboBox VendorComboBox { get; }
-
-            public ComboBox SeriesComboBox { get; }
-
-            public ComboBox CurrentComboBox { get; }
-
-            public ComboBox CurveComboBox { get; }
-
-            public ComboBox MaxCurrentComboBox { get; }
-
-            public ComboBox PolesComboBox { get; }
-
-            public PictureBox StatusPictureBox { get; }
-
-            public Label GroupLabel { get; }
-        }
-
-        private readonly IDataInXml dataInXml;
-        private readonly ICircuitBreakerService circuitBreakerService;
-        private readonly CircuitBreakerRowControls[] circuitBreakerRows;
-        private UserVariable[] userVariables = new UserVariable[6];
+        private readonly CircuitBreakerRowsController rowsController;
 
         private void SelectionCircuitBreaker_FormClosed(object sender, FormClosedEventArgs e)
         {
@@ -84,341 +24,26 @@ namespace ExcelMacroAdd.Forms
         public SelectionCircuitBreaker(IDataInXml dataInXml, ICircuitBreakerService circuitBreakerService, IFormSettings formSettings)
         {
             TopMost = formSettings.FormTopMost;
-            this.dataInXml = dataInXml;
-            this.circuitBreakerService = circuitBreakerService;
             InitializeComponent();
-            circuitBreakerRows = CreateRows();
+            rowsController = new CircuitBreakerRowsController(dataInXml, circuitBreakerService, rowsPanel, addRowButton, removeRowButton);
         }
 
+        /// <summary>
+        /// При старте инициализируется только первая группа
+        /// </summary>
         private void SelectionCircuitBreaker_Load(object sender, EventArgs e)
         {
-            var loadVendor = circuitBreakerService.GetAllUniqueVendors();
-
-            foreach (var row in circuitBreakerRows)
-            {
-                row.VendorComboBox.Items.AddRange(loadVendor);
-                row.VendorComboBox.SelectedIndex = 1;
-            }
+            rowsController.Start(circuitBreakerRow1);
         }
 
-        #region CheckLine1
-
-        private void checkBox1_CheckedChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FirstLineArray);
-
-        private void textBox1_TextChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FirstLineArray);
-
-        private void comboBox3_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FirstLineArray);
-
-        private void comboBox4_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FirstLineArray);
-
-        private void comboBox5_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FirstLineArray);
-
-        private void comboBox6_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FirstLineArray);
-
-        #endregion
-
-        #region CheckLine2
-
-        private void checkBox2_CheckedChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.SecondLineArray);
-
-        private void textBox2_TextChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.SecondLineArray);
-
-        private void comboBox9_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.SecondLineArray);
-
-        private void comboBox10_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.SecondLineArray);
-
-        private void comboBox11_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.SecondLineArray);
-
-        private void comboBox12_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.SecondLineArray);
-
-        #endregion
-
-        #region CheckLine3
-
-        private void checkBox3_CheckedChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.ThirdLineArray);
-
-        private void textBox3_TextChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.ThirdLineArray);
-
-        private void comboBox15_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.ThirdLineArray);
-
-        private void comboBox16_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.ThirdLineArray);
-
-        private void comboBox17_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.ThirdLineArray);
-
-        private void comboBox18_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.ThirdLineArray);
-
-        #endregion
-
-        #region CheckLine4
-
-        private void checkBox4_CheckedChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FourthLineArray);
-
-        private void textBox4_TextChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FourthLineArray);
-
-        private void comboBox21_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FourthLineArray);
-
-        private void comboBox22_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FourthLineArray);
-
-        private void comboBox23_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FourthLineArray);
-
-        private void comboBox24_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FourthLineArray);
-
-        #endregion
-
-        #region CheckLine5
-
-        private void checkBox5_CheckedChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FifthLineArray);
-
-        private void textBox5_TextChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FifthLineArray);
-
-        private void comboBox27_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FifthLineArray);
-
-        private void comboBox28_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FifthLineArray);
-
-        private void comboBox29_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FifthLineArray);
-
-        private void comboBox30_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.FifthLineArray);
-
-        #endregion
-
-        #region CheckLine6
-
-        private void checkBox6_CheckedChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.SixthLineArray);
-
-        private void textBox6_TextChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.SixthLineArray);
-
-        private void comboBox33_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.SixthLineArray);
-
-        private void comboBox34_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.SixthLineArray);
-
-        private void comboBox35_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.SixthLineArray);
-
-        private void comboBox36_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleRowSelectionChanged((int)ContainerAvt.SixthLineArray);
-
-        #endregion
-
-        #region ComboboxSeries
-
-        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleVendorChanged((int)ContainerAvt.FirstLineArray);
-
-        private void comboBox7_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleVendorChanged((int)ContainerAvt.SecondLineArray);
-
-        private void comboBox13_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleVendorChanged((int)ContainerAvt.ThirdLineArray);
-
-        private void comboBox19_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleVendorChanged((int)ContainerAvt.FourthLineArray);
-
-        private void comboBox25_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleVendorChanged((int)ContainerAvt.FifthLineArray);
-
-        private void comboBox31_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleVendorChanged((int)ContainerAvt.SixthLineArray);
-
-        #endregion
-
-        #region setAllDataCombobox
-
-        private void comboBox2_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleSeriesChanged((int)ContainerAvt.FirstLineArray);
-
-        private void comboBox8_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleSeriesChanged((int)ContainerAvt.SecondLineArray);
-
-        private void comboBox14_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleSeriesChanged((int)ContainerAvt.ThirdLineArray);
-
-        private void comboBox20_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleSeriesChanged((int)ContainerAvt.FourthLineArray);
-
-        private void comboBox26_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleSeriesChanged((int)ContainerAvt.FifthLineArray);
-
-        private void comboBox32_SelectedIndexChanged(object sender, EventArgs e) =>
-            HandleSeriesChanged((int)ContainerAvt.SixthLineArray);
-
-        #endregion
-
-        #region KeyPress
-
-        private void textBox1_KeyPress(object sender, KeyPressEventArgs e) =>
-            HandleQuantityKeyPress(e);
-
-        private void textBox2_KeyPress(object sender, KeyPressEventArgs e) =>
-            HandleQuantityKeyPress(e);
-
-        private void textBox3_KeyPress(object sender, KeyPressEventArgs e) =>
-            HandleQuantityKeyPress(e);
-
-        private void textBox4_KeyPress(object sender, KeyPressEventArgs e) =>
-            HandleQuantityKeyPress(e);
-
-        private void textBox5_KeyPress(object sender, KeyPressEventArgs e) =>
-            HandleQuantityKeyPress(e);
-
-        private void textBox6_KeyPress(object sender, KeyPressEventArgs e) =>
-            HandleQuantityKeyPress(e);
-
-        #endregion
-
-        private void HandleRowSelectionChanged(int rowIndex)
+        private void addRowButton_Click(object sender, EventArgs e)
         {
-            CheckDataCircuitBreakAsync(rowIndex);
+            rowsController.AddRow();
         }
 
-        private void HandleVendorChanged(int rowIndex)
+        private void removeRowButton_Click(object sender, EventArgs e)
         {
-            var row = circuitBreakerRows[rowIndex];
-            string vendor = row.VendorComboBox.Text;
-            var loadSeries = circuitBreakerService.GetAllUniqueSeries(vendor);
-
-            row.SeriesComboBox.Items.Clear();
-            row.SeriesComboBox.Items.AddRange(loadSeries);
-            row.SeriesComboBox.SelectedIndex = 0;
-        }
-
-        private void HandleSeriesChanged(int rowIndex)
-        {
-            var row = circuitBreakerRows[rowIndex];
-            string vendor = row.VendorComboBox.Text;
-            string series = row.SeriesComboBox.Text;
-            var data = circuitBreakerService.GetDataCircuitBreaker(vendor, series);
-
-            SetGroupLabel(row.GroupLabel, data.group);
-
-            row.CurrentComboBox.Items.Clear();
-            row.CurrentComboBox.Items.AddRange(data.current.Select(i => i.ToString()).ToArray());
-            row.CurrentComboBox.SelectedIndex = data.current.Count() > 5 ? 5 : 0;
-
-            row.CurveComboBox.Items.Clear();
-            row.CurveComboBox.Items.AddRange(data.kurve);
-            row.CurveComboBox.SelectedIndex = 0;
-
-            row.MaxCurrentComboBox.Items.Clear();
-            row.MaxCurrentComboBox.Items.AddRange(data.maxCurrent);
-            row.MaxCurrentComboBox.SelectedIndex = 0;
-
-            row.PolesComboBox.Items.Clear();
-            row.PolesComboBox.Items.AddRange(data.quantityPole);
-            row.PolesComboBox.SelectedIndex = 0;
-        }
-
-        private static void SetGroupLabel(Label label, string group)
-        {
-            if (group != null)
-            {
-                label.Visible = true;
-                label.Text = group;
-                return;
-            }
-
-            label.Visible = false;
-        }
-
-        private static void HandleQuantityKeyPress(KeyPressEventArgs e)
-        {
-            char number = e.KeyChar;
-            if (!char.IsDigit(number) && number != 8)
-            {
-                e.Handled = true;
-            }
-        }
-
-        private async void CheckDataCircuitBreakAsync(int rowsCheck)
-        {
-            var row = circuitBreakerRows[rowsCheck];
-
-            if (!row.CheckBox.Checked)
-            {
-                return;
-            }
-
-            var vendor = row.VendorComboBox.SelectedItem.ToString();
-            var series = row.SeriesComboBox.SelectedItem.ToString();
-            int.TryParse(row.CurrentComboBox.SelectedItem.ToString(), out int current);
-            var curve = row.CurveComboBox.SelectedItem.ToString();
-            var maxCurrent = row.MaxCurrentComboBox.SelectedItem.ToString();
-            var poles = row.PolesComboBox.SelectedItem.ToString();
-            int.TryParse(row.QuantityTextBox.Text, out int quantity);
-
-            try
-            {
-                var modules = await circuitBreakerService.GetEntityCircuitBreaker(
-                    vendor,
-                    series,
-                    current,
-                    curve,
-                    maxCurrent,
-                    poles);
-
-                if (modules != null)
-                {
-                    UserVariable userVariable = new UserVariable
-                    {
-                        article = modules.ArticleNumber,
-                        vendor = vendor,
-                        quantity = quantity,
-                        number = rowsCheck
-                    };
-
-                    userVariables[rowsCheck] = userVariable;
-                    row.StatusPictureBox.BackColor = Color.Green;
-                    return;
-                }
-
-                userVariables[rowsCheck] = null;
-                row.StatusPictureBox.BackColor = Color.IndianRed;
-            }
-            catch (DataException)
-            {
-                MessageError(
-                    "Не удалось подключиться к базе данных, просьба проверить наличие или доступность файла базы данных",
-                    "Ошибка базы данных");
-            }
-            catch (Exception e)
-            {
-                MessageError(
-                    $"Произошла непредвиденная ошибка, пожайлуста сделайте скриншот ошибки, и передайте его разработчику.\n {e.Message}",
-                    "Ошибка базы данных");
-            }
+            rowsController.RemoveLastRow();
         }
 
         /// <summary>
@@ -428,73 +53,110 @@ namespace ExcelMacroAdd.Forms
         /// <param name="e"></param>
         private void button1_Click(object sender, EventArgs e)
         {
-            CreateFillInCircutBreakAsync();
+            rowsController.WriteToExcel();
         }
 
-        private void CreateFillInCircutBreakAsync()
+        /// <summary>
+        /// Особенности автоматических выключателей: характеристики ток, кривая, Icn, полюса.
+        /// Общая логика групп находится в <see cref="DeviceRowsController{TControl}"/>.
+        /// </summary>
+        private sealed class CircuitBreakerRowsController : DeviceRowsController<CircuitBreakerRowControl>
         {
-            using (var scope = new ExcelPerformanceScope(Globals.ThisAddIn.GetApplication()))
-            {
-                int offsetRow = default;
-                foreach (var item in userVariables)
-                {
-                    if (item == null)
-                    {
-                        continue;
-                    }
+            private readonly ICircuitBreakerService circuitBreakerService;
 
-                    if (circuitBreakerRows[item.number].CheckBox.Checked)
-                    {
-                        var writeExcel = new WriteExcel(dataInXml, item.vendor, item.article, offsetRow++, item.quantity);
-                        writeExcel.Start();
-                    }
-                }
+            public CircuitBreakerRowsController(
+                IDataInXml dataInXml,
+                ICircuitBreakerService circuitBreakerService,
+                FlowLayoutPanel rowsPanel,
+                PictureBox addRowButton,
+                PictureBox removeRowButton)
+                : base(dataInXml, rowsPanel, addRowButton, removeRowButton)
+            {
+                this.circuitBreakerService = circuitBreakerService;
             }
-        }
 
-        private CircuitBreakerRowControls[] CreateRows() =>
-            new CircuitBreakerRowControls[]
+            protected override string[] LoadVendors() =>
+                circuitBreakerService.GetAllUniqueVendors();
+
+            protected override string[] LoadSeries(string vendor) =>
+                circuitBreakerService.GetAllUniqueSeries(vendor);
+
+            protected override void AttachCharacteristicHandlers(DeviceRow<CircuitBreakerRowControl> row)
             {
-                new CircuitBreakerRowControls(checkBox1, textBox1, comboBox1, comboBox2, comboBox3, comboBox4, comboBox5, comboBox6, pictureBox1, label1),
-                new CircuitBreakerRowControls(checkBox2, textBox2, comboBox7, comboBox8, comboBox9, comboBox10, comboBox11, comboBox12, pictureBox2, label2),
-                new CircuitBreakerRowControls(checkBox3, textBox3, comboBox13, comboBox14, comboBox15, comboBox16, comboBox17, comboBox18, pictureBox3, label3),
-                new CircuitBreakerRowControls(checkBox4, textBox4, comboBox19, comboBox20, comboBox21, comboBox22, comboBox23, comboBox24, pictureBox4, label4),
-                new CircuitBreakerRowControls(checkBox5, textBox5, comboBox25, comboBox26, comboBox27, comboBox28, comboBox29, comboBox30, pictureBox5, label5),
-                new CircuitBreakerRowControls(checkBox6, textBox6, comboBox31, comboBox32, comboBox33, comboBox34, comboBox35, comboBox36, pictureBox6, label6)
-            };
+                var control = row.Control;
+                control.currentSelector.SelectedItemChanged += (sender, e) => CharacteristicChanged(row);
+                control.curveSelector.SelectedItemChanged += (sender, e) => CharacteristicChanged(row);
+                control.maxCurrentSelector.SelectedItemChanged += (sender, e) => CharacteristicChanged(row);
+                control.polesSelector.SelectedItemChanged += (sender, e) => CharacteristicChanged(row);
+            }
 
-        private static void MessageError(string textMessage, string textAttribute)
-        {
-            MessageBox.Show(
-                textMessage,
-                textAttribute,
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error,
-                MessageBoxDefaultButton.Button1,
-                MessageBoxOptions.DefaultDesktopOnly);
-        }
-
-        private void pictureBox1_Click(object sender, EventArgs e) =>
-            CopyVendorAndSeriesDown((int)ContainerAvt.FirstLineArray);
-
-        private void pictureBox2_Click(object sender, EventArgs e) =>
-            CopyVendorAndSeriesDown((int)ContainerAvt.SecondLineArray);
-
-        private void pictureBox3_Click(object sender, EventArgs e) =>
-            CopyVendorAndSeriesDown((int)ContainerAvt.ThirdLineArray);
-
-        private void pictureBox4_Click(object sender, EventArgs e) =>
-            CopyVendorAndSeriesDown((int)ContainerAvt.FourthLineArray);
-
-        private void pictureBox5_Click(object sender, EventArgs e) =>
-            CopyVendorAndSeriesDown((int)ContainerAvt.FifthLineArray);
-
-        private void CopyVendorAndSeriesDown(int sourceRowIndex)
-        {
-            for (int i = sourceRowIndex + 1; i < circuitBreakerRows.Length; i++)
+            protected override void OnSeriesChanged(DeviceRow<CircuitBreakerRowControl> row, string vendor, string series)
             {
-                circuitBreakerRows[i].VendorComboBox.SelectedIndex = circuitBreakerRows[sourceRowIndex].VendorComboBox.SelectedIndex;
-                circuitBreakerRows[i].SeriesComboBox.SelectedIndex = circuitBreakerRows[sourceRowIndex].SeriesComboBox.SelectedIndex;
+                var data = circuitBreakerService.GetDataCircuitBreaker(vendor, series);
+                row.State = circuitBreakerService.GetCircuitBreakerVariants(vendor, series);
+
+                SetGroupLabel(row.Control.groupLabel, data.group);
+                SelectDefaultCurrent(row.Control.currentSelector, data.current);
+                UpdateAvailableCharacteristics(row);
+            }
+
+            /// <summary>
+            /// Каскадно определяет доступные ячейки: ток -> кривая -> Icn -> полюса.
+            /// Ток доступен, если он есть в выбранной серии; остальные значения - если в базе
+            /// есть автомат с уже выбранными характеристиками слева. Если выбранное значение стало
+            /// недоступным, селектор сам переходит на первое доступное, поэтому итоговое сочетание всегда существует.
+            /// </summary>
+            protected override void UpdateAvailableCharacteristics(DeviceRow<CircuitBreakerRowControl> row)
+            {
+                var control = row.Control;
+
+                RunWithoutSelectorEvents(() =>
+                {
+                    IEnumerable<CircuitBreakerVariant> variants =
+                        row.State as CircuitBreakerVariant[] ?? new CircuitBreakerVariant[0];
+
+                    // Ток доступен, если он есть в выбранной серии
+                    control.currentSelector.SetAvailableItems(variants.Select(v => v.Current.ToString()));
+
+                    string current = control.currentSelector.SelectedItem;
+                    variants = variants.Where(v => v.Current.ToString() == current).ToArray();
+                    control.curveSelector.SetAvailableItems(variants.Select(v => v.Kurve));
+
+                    string curve = control.curveSelector.SelectedItem;
+                    variants = variants.Where(v => v.Kurve == curve).ToArray();
+                    control.maxCurrentSelector.SetAvailableItems(variants.Select(v => v.MaxCurrent));
+
+                    string maxCurrent = control.maxCurrentSelector.SelectedItem;
+                    variants = variants.Where(v => v.MaxCurrent == maxCurrent).ToArray();
+                    control.polesSelector.SetAvailableItems(variants.Select(v => v.QuantityPole));
+                });
+            }
+
+            protected override async Task<string> FindArticleAsync(DeviceRow<CircuitBreakerRowControl> row, string vendor, string series)
+            {
+                var control = row.Control;
+                string currentText = control.currentSelector.SelectedItem;
+                string curve = control.curveSelector.SelectedItem;
+                string maxCurrent = control.maxCurrentSelector.SelectedItem;
+                string poles = control.polesSelector.SelectedItem;
+
+                // Пока не выбраны все характеристики, подбирать нечего
+                if (currentText == null || curve == null || maxCurrent == null || poles == null)
+                {
+                    return null;
+                }
+
+                int.TryParse(currentText, out int current);
+
+                var modules = await circuitBreakerService.GetEntityCircuitBreaker(
+                    vendor,
+                    series,
+                    current,
+                    curve,
+                    maxCurrent,
+                    poles);
+
+                return modules?.ArticleNumber;
             }
         }
     }

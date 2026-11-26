@@ -1,7 +1,9 @@
 using ExcelMacroAdd.BusinessLayer.Interfaces;
 using ExcelMacroAdd.DataLayer.UnitOfWork;
+using ExcelMacroAdd.BusinessLayer.Models;
 using System;
 using System.Data.Entity;
+using System.Globalization;
 using System.Linq;
 
 namespace ExcelMacroAdd.BusinessLayer
@@ -39,12 +41,59 @@ namespace ExcelMacroAdd.BusinessLayer
                         Article = s.Article,
                         DirectMountingHandle = s.DirectMountingHandle.Article,
                         DoorHandle = s.DoorHandle.Article,
-                        Stock = s.Stock.Article,
-                        AdditionalPole = s.AdditionalPole.Article
+                        AdditionalPole = s.AdditionalPole.Article,
+                        PhaseBarrier = s.PhaseBarrier.Article
                     })
                     .FirstOrDefault();
 
-                return (data?.Article, data?.DirectMountingHandle, data?.DoorHandle, data?.Stock, data?.AdditionalPole);
+                return (data?.Article, data?.DirectMountingHandle, data?.DoorHandle, data?.AdditionalPole, data?.PhaseBarrier);
+            }
+        }
+
+        public StockOption[] GetStocks(string current, bool isReverse)
+        {
+            using (var unitOfWork = unitOfWorkFactory.Create())
+            {
+                var context = unitOfWork.Context;
+                var group = context.TwinBlockSwitchs.AsNoTracking()
+                    .Where(s => s.Current == current && s.IsReverse == isReverse)
+                    .Select(s => s.StockGroup)
+                    .FirstOrDefault();
+
+                if (!group.HasValue) return Array.Empty<StockOption>();
+
+                return context.Stocks.AsNoTracking()
+                    .Where(s => s.Group == group && s.Length > 0 && s.Article != null && s.Article != "")
+                    .OrderBy(s => s.Length)
+                    .ThenBy(s => s.Article)
+                    .Select(s => new { s.Article, s.Length })
+                    .ToArray()
+                    .Select(s => new StockOption
+                    {
+                        Article = s.Article,
+                        Length = s.Length.Value.ToString(CultureInfo.InvariantCulture)
+                    })
+                    .ToArray();
+            }
+        }
+
+        public (string NoContactArticle, string NcContactArticle, int? MaxAuxiliaryContacts)
+            GetAuxiliaryContacts(string current, bool isReverse)
+        {
+            using (var unitOfWork = unitOfWorkFactory.Create())
+            {
+                var data = unitOfWork.Context.TwinBlockSwitchs
+                    .AsNoTracking()
+                    .Where(s => s.Current == current && s.IsReverse == isReverse)
+                    .Select(s => new
+                    {
+                        NoContactArticle = s.NoContact.Article,
+                        NcContactArticle = s.NcContact.Article,
+                        s.MaxAuxiliaryContacts
+                    })
+                    .FirstOrDefault();
+
+                return (data?.NoContactArticle, data?.NcContactArticle, data?.MaxAuxiliaryContacts);
             }
         }
 

@@ -224,6 +224,12 @@ namespace ExcelMacroAdd
                     var combiningCells = new CombiningCells();
                     combiningCells.Start();
                     break;
+
+                // Нормализация стоимости в выделенном диапазоне
+                case "NormaliseNumber_Button":
+                    var normaliseNumber = new NormaliseNumber();
+                    normaliseNumber.Start();
+                    break;
             }
         }
 
